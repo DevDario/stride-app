@@ -1,12 +1,11 @@
 allowBuilds:
   '@clerk/shared': true
+  '@parcel/watcher': true
   browser-tabs-lock: true
   bufferutil: true
   core-js: true
   msw: true
+  unrs-resolver: true
   utf-8-validate: true
 
 nodeLinker: hoisted
-
-patchedDependencies:
-  react-native-css-interop: patches/react-native-css-interop.patch

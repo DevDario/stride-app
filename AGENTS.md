@@ -1,6 +1,6 @@
 # Stride App — Agent Guide
 
-Expo SDK 55 + Expo Router v4 app for runners (Luanda, Angola).
+Expo SDK 58 + Expo Router 58 app for runners (Luanda, Angola).
 
 ## Quick start
 
@@ -12,7 +12,7 @@ pnpm ios            # expo run:ios
 pnpm web            # expo start --web
 
 # ALWAYS install deps with `pnpm expo install` (NOT `pnpm add`) to get the
-# version compatible with our Expo SDK 55 — pnpm add can pull the wrong SDK.
+# version compatible with our Expo SDK 58 — pnpm add can pull the wrong SDK.
 ```
 
 ## Verify
