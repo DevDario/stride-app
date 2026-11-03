@@ -13,6 +13,6 @@ module.exports = {
     '^@illustrations/(.*)$': '<rootDir>/src/assets/illustrations/$1',
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native|@react-native|expo.*|@expo.*|@react-navigation|@clerk|expo-router|nativewind|react-native-css-interop|lucide-react-native|react-native-mmkv|react-native-gifted-charts|react-native-reanimated|react-native-gesture-handler|react-native-safe-area-context|react-native-screens|react-native-worklets|react-native-svg|@tanstack|zustand|tailwind-merge|clsx|token-cache)/)',
+    'node_modules/(?!(react-native|@react-native|expo.*|@expo.*|@react-navigation|@clerk|expo-router|nativewind|react-native-css-interop|lucide-react-native|react-native-mmkv|react-native-gifted-charts|react-native-reanimated|react-native-gesture-handler|react-native-safe-area-context|react-native-screens|react-native-worklets|react-native-svg|standard-navigation|@tanstack|zustand|tailwind-merge|clsx|token-cache)/)',
   ],
 };
