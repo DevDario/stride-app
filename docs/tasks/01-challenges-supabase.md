@@ -14,11 +14,12 @@ Os três pontos de entrada dos desafios (ecrã, widget da Home e mapa) passam a 
 
 1. Uma view `challenge_feed` (via migration) expõe cada desafio visível com estado, rota em GeoJSON, nome da área, handle do criador e se o utilizador actual aderiu.
 2. Um módulo de dados `src/services/supabase/challenges.ts` lista desafios, carrega a classificação de um desafio e permite aderir e sair. As linhas da base de dados são convertidas para os tipos de UI existentes.
-3. O ecrã de Desafios usa dados reais, incluindo os filtros (all, nearby, ending soon, most popular), o destaque `is_featured` e o detalhe com o "Top Runners" real.
+3. O ecrã de Desafios usa dados reais, incluindo os filtros (all, nearby, ending soon, most popular, my created), o destaque `is_featured` e o detalhe com o "Top Runners" real.
 4. "Accept Challenge" adere ao desafio (mutation com invalidação da cache). Quem já aderiu vê "Leave Challenge". Desafios futuros ou terminados não permitem adesão, como a RLS já impõe.
 5. O widget "Nearby Challenges" e a camada de desafios do mapa usam a mesma fonte de dados.
 6. Estados de carregamento, erro e vazio tratados em todos os pontos, conforme a regra de empty state.
-7. Dados de teste (2 ou 3 desafios em Luanda) inseridos no projecto remoto, com autorização prévia.
+7. A UI segue o Figma `stride-app-board` pixel perfect.
+8. Dados de teste (2 ou 3 desafios em Luanda) inseridos no projecto remoto, com autorização prévia.
 
 ## Critérios de aceitação
 
@@ -37,7 +38,8 @@ Os três pontos de entrada dos desafios (ecrã, widget da Home e mapa) passam a 
 - **Fase 2: camada de dados.** `src/services/supabase/challenges.ts` (`listChallengeFeed`, `listChallengeLeaderboard`, `joinChallenge`, `leaveChallenge`) e mappers puros da linha para `Challenge` (metros para km, segundos para `hh:mm:ss`, GeoJSON para `[lng, lat][]`). Sem testes unitários dos mappers: a cobertura vem dos testes de integração da Fase 3.
 - **Fase 3: ecrã de Desafios.** `useChallenges` com o fetcher real, sem `placeholderData`. Hooks `useChallengeLeaderboard` e `useJoinChallenge`/`useLeaveChallenge`. O view model trata adesão, saída, erros (toast) e o estado do botão. Badge de estado correcto (active, upcoming, completed). `queryKey` com o id do utilizador (o `is_joined` depende de quem está autenticado). Teste de integração do ecrã (view model e hooks reais, só o Supabase simulado) e fluxo Maestro de aderir/sair. UI segue estritamente o `design.md`.
 - **Fase 4: widget da Home e mapa.** `NearbyChallenges` e `useChallengesData` (mapa) passam a derivar da mesma query. A distância é calculada no cliente a partir do primeiro ponto da rota e de `useLocationStore`. Remove os mocks restantes.
-- **Fase 5: organização e PR.** Limpeza, lint, typecheck, testes, docs (`AGENTS.md`, `PLAN.md`) e abertura do PR.
+- **Fase 5: alinhamento com o Figma** (`stride-app-board`, pixel perfect). Ecrã de Desafios (frame `challenges`), folha de detalhe (`map-bottom-sheet`), cartões da Home (`home`) e marcadores do mapa (`map-challenges-overlay`). Verde da marca `#43917F` em toda a app (tokens), estados do `Button` do Figma (default, faded, outline, disabled) e filtro "My Created".
+- **Fase 6: organização e PR.** Limpeza, lint, typecheck, testes, docs (`AGENTS.md`, `PLAN.md`) e abertura do PR.
 
 **Dependências:** nenhuma nova. Usa `@supabase/supabase-js`, `@tanstack/react-query` e os tipos gerados.
 
@@ -45,7 +47,7 @@ Os três pontos de entrada dos desafios (ecrã, widget da Home e mapa) passam a 
 
 **Ambiente:** Expo Go no iPhone 12 mini, projecto Supabase `stride-app` (`rmlscvcuhcrqgihsqvwo`, produção, única instância), autenticação Clerk.
 
-**Referências:** `AGENTS.md` (Backend (Supabase), Schema rules, Migration status), `supabase/migrations/20261206000000_baseline_schema.sql`, `docs/SCHEMA.md`, `docs/SUPABASE_MIGRATION.md`.
+**Referências:** Figma `stride-app-board` (https://www.figma.com/design/rRx1xCEnCVsYMd6lxoL9th/stride-app-board), `AGENTS.md` (Backend (Supabase), Schema rules, Migration status), `supabase/migrations/20261206000000_baseline_schema.sql`, `docs/SCHEMA.md`, `docs/SUPABASE_MIGRATION.md`.
 
 ## Definition of Done
 
