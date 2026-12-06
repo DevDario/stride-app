@@ -75,8 +75,8 @@ Clerk owns identity, Supabase owns data. The integration uses Supabase **third-p
 - Project ref `rmlscvcuhcrqgihsqvwo` (`stride-app`, Postgres 17). The CLI is a devDependency (`pnpm supabase ...`) and is linked to this project. Config: `supabase/config.jsonc`.
 - **Every schema change is a migration** in `supabase/migrations/<version>_<name>.sql`, committed to git. Never change the schema by hand in the dashboard SQL editor.
 - Applying a change: apply it through the Supabase MCP `apply_migration`, then save the same SQL locally under the version that `list_migrations` reports. Alternatively write the file and run `pnpm supabase db push`. Either way, confirm with `pnpm supabase migration list --remote` that local and remote match.
-- Pass `--remote` to CLI commands: there is no local stack, because Docker is not set up for this user.
-- **Baseline missing:** the original schema (tables, RLS, triggers, views) was created by hand before migrations were tracked. The first tracked migration is `20261206133752_harden_function_privileges`. A baseline dump (`supabase db dump`) needs Docker; until it lands, `docs/SCHEMA.md` is the reference.
+- Pass `--remote` to CLI commands. Commands that need Docker (`db dump`, local stack) must run from a shell that has the `docker` group.
+- **Baseline:** `20261206000000_baseline_schema` is a dump of the schema that was created by hand before migrations were tracked (it adds the `citext`/`postgis` extensions the dump omits). It is marked applied remotely via `migration repair`; never push it. It contains no data, so the 10 seeded `areas` rows are not recreated on a fresh database.
 - Known advisor warnings that cannot be fixed from our role, because PostGIS objects are owned by `supabase_admin`: `spatial_ref_sys` has RLS disabled (it is read-only to everyone) and `st_estimatedextent` is `security definer`. `refresh_challenge_placements` is intentionally callable by `authenticated`.
 
 ### Schema rules
