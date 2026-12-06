@@ -1,5 +1,8 @@
 import { useUser } from '@clerk/expo';
+import { useLastKnownLocation } from '@hooks/useLastKnownLocation';
 import { useQuery } from '@tanstack/react-query';
+import { distanceKm } from '@utils/geo';
+import { useMemo } from 'react';
 
 import { fetchChallenges } from '../api/fetchChallenges';
 import type { Challenge, ChallengeFilter } from '../types/challenges.types';
@@ -39,8 +42,13 @@ function filterChallenges(
   }
 }
 
-export function useChallenges(filter: ChallengeFilter) {
+/**
+ * The shared challenges query (screen, Home widget and map all read it),
+ * with `distanceFromUser` filled in once the user's location is known.
+ */
+export function useChallengeFeed() {
   const { user } = useUser();
+  const location = useLastKnownLocation();
   const query = useQuery({
     queryKey: challengesQueryKey(user?.id),
     queryFn: fetchChallenges,
@@ -48,7 +56,23 @@ export function useChallenges(filter: ChallengeFilter) {
     staleTime: 5 * 60 * 1000,
   });
 
-  const all = query.data ?? [];
+  const challenges = useMemo<Challenge[]>(() => {
+    const rows = query.data ?? [];
+    if (!location) return rows;
+    return rows.map((c) => {
+      const start = c.routeCoordinates[0];
+      return start
+        ? { ...c, distanceFromUser: distanceKm(location, start) }
+        : c;
+    });
+  }, [query.data, location]);
+
+  return { ...query, data: challenges };
+}
+
+export function useChallenges(filter: ChallengeFilter) {
+  const query = useChallengeFeed();
+  const all = query.data;
   const featured = all.find((c) => c.isFeatured);
   const rest = filterChallenges(
     featured ? all.filter((c) => c.id !== featured.id) : all,
