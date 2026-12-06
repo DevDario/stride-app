@@ -10,6 +10,7 @@
     "test": "jest",
     "lint": "eslint src",
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\"",
+    "db:types": "supabase gen types typescript --remote --schema public > src/services/supabase/database.types.ts",
     "prepare": "husky",
     "eas:build:dev": "eas build --profile development --platform android",
     "eas:update:dev": "eas update --profile development --environment development --branch development"

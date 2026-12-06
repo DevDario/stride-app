@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
+import type { Database } from './database.types';
+
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY;
 
@@ -17,7 +19,7 @@ export function setSupabaseTokenGetter(fn: TokenGetter | null) {
   getToken = fn;
 }
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
     persistSession: false,
     autoRefreshToken: false,

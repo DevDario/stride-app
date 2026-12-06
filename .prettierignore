@@ -1,2 +1,3 @@
 build
 coverage
+src/services/supabase/database.types.ts
