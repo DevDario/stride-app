@@ -271,7 +271,21 @@ Auth gating is in `src/app/_layout.tsx` (AuthGuard), `(setup)/_layout.tsx`, and 
 - Created `src/app/(tabs)/history.tsx` route file following the same thin-route pattern as other tabs (imports `HistoryScreen`, delegates to it, no logic)
 - Fixed `RecentRuns` "See all" navigation: `router.push('/(tabs)/home')` → `router.push('/(tabs)/history')`
 
+### 16. Supabase backend integration (IN PROGRESS)
+
+- Added `@supabase/supabase-js` and `src/services/supabase/client.ts`, using Clerk as a Supabase third-party auth provider (no deprecated JWT template)
+- `SupabaseAuthBridge` registers Clerk `getToken` as the client's `accessToken`. Verified that the token reaching Postgres carries the Clerk `sub`
+- `upsertProfile` (`src/services/supabase/profiles.ts`) creates the `profiles` row when onboarding completes
+- Schema rules: text user ids, `public.current_user_id()` instead of `auth.uid()`, `to authenticated` policies, `security definer` aggregate triggers. Details are in gitignored `docs/SCHEMA.md`
+- `areas` is seeded with the 10 Luanda communes; other tables are empty
+- Remaining: every React Query hook still uses `getMock*()`. Migrate the fetch modules → hooks/view models → local writes (runs) to Supabase, then delete the axios `apiClient`. The file-by-file map is in gitignored `docs/SUPABASE_MIGRATION.md`
+
 ### Next up
+
+- [ ] Supabase: replace mock fetchers with real queries (challenges, history, home widgets, map layers)
+- [ ] Supabase: persist completed runs (and live-run points) instead of AsyncStorage-only
+- [ ] Supabase: area ratings read from `areas` + feedback writes
+- [ ] Gate `(tabs)` for signed-out users (it is outside `(app)/`) and add the missing `profile` tab route
 
 - [ ] Add tests for History screen (`HistoryScreen.test.tsx`)
 - [ ] Test foreground service on real Android device

@@ -1,6 +1,6 @@
 # Expo Go Workarounds — Restore Before Production Build
 
-Stride targets Expo SDK 57. Day-to-day map and run-tracking work happens in
+Stride targets Expo SDK 58. Day-to-day map and run-tracking work happens in
 **Expo Go on an iPhone 12 mini**, which cannot load native modules that are not
 part of Expo Go's bundled set. Several decisions on `feat/react-native-maps`
 were relaxed so the app could be exercised there. Every one of them must be
