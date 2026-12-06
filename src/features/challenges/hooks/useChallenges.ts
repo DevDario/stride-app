@@ -1,7 +1,13 @@
+import { useUser } from '@clerk/expo';
 import { useQuery } from '@tanstack/react-query';
 
 import { fetchChallenges } from '../api/fetchChallenges';
 import type { Challenge, ChallengeFilter } from '../types/challenges.types';
+
+/** Scoped per user: `isJoined` depends on who is signed in. */
+export function challengesQueryKey(userId: string | undefined) {
+  return ['challenges', userId] as const;
+}
 
 function filterChallenges(
   challenges: Challenge[],
@@ -34,22 +40,25 @@ function filterChallenges(
 }
 
 export function useChallenges(filter: ChallengeFilter) {
+  const { user } = useUser();
   const query = useQuery({
-    queryKey: ['challenges'],
+    queryKey: challengesQueryKey(user?.id),
     queryFn: fetchChallenges,
+    enabled: Boolean(user?.id),
     staleTime: 5 * 60 * 1000,
   });
 
-  const data = query.data ?? [];
-  const featured = data.find((c) => c.isFeatured);
+  const all = query.data ?? [];
+  const featured = all.find((c) => c.isFeatured);
   const rest = filterChallenges(
-    featured ? data.filter((c) => c.id !== featured.id) : data,
+    featured ? all.filter((c) => c.id !== featured.id) : all,
     filter
   );
   const filtered = featured ? [featured, ...rest] : rest;
 
   return {
     ...query,
+    all,
     data: filtered,
     featured,
   };
