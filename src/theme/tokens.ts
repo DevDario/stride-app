@@ -3,7 +3,7 @@ export const tokens = {
     light: {
       background: '#FFFFFF',
       surface: '#FAFAFA',
-      primary: '#10B981',
+      primary: '#43917F',
       secondary: '#34D399',
       text: '#111827',
       textSecondary: '#6B7280',
@@ -13,7 +13,7 @@ export const tokens = {
     dark: {
       background: '#0F131C',
       surface: '#1F2937',
-      primary: '#10B981',
+      primary: '#43917F',
       secondary: '#34D399',
       text: '#F9FAFB',
       textSecondary: '#9CA3AF',
