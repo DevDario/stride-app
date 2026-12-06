@@ -11,14 +11,14 @@ import type { Challenge } from '../types/challenges.types';
 
 export interface MembershipAction {
   title: string;
-  variant: 'primary' | 'secondary';
+  variant: 'primary' | 'outline';
   disabled: boolean;
 }
 
-/** What the join/leave button shows for a challenge. */
+/** Join/leave button, using the Figma Button states (default, outline, disabled). */
 export function getMembershipAction(challenge: Challenge): MembershipAction {
   if (challenge.isJoined) {
-    return { title: 'Leave Challenge', variant: 'secondary', disabled: false };
+    return { title: 'Leave Challenge', variant: 'outline', disabled: false };
   }
   if (challenge.status === 'upcoming') {
     return { title: 'Not Open Yet', variant: 'primary', disabled: true };

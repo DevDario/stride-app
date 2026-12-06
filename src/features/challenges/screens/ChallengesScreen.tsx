@@ -1,10 +1,11 @@
-import { Header } from '@components/Header';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { Button } from '../../../components/Button';
 import { EmptyState } from '../../../components/EmptyState';
 import { Screen } from '../../../components/Screen';
 import { Spinner } from '../../../components/Spinner';
+import { Text } from '../../../components/Text';
+import { palette } from '../../../theme/palette';
 import { ChallengeDetailSheet } from '../components/ChallengeDetailSheet';
 import { FilterChips } from '../components/FilterChips';
 import { useChallengesViewModel } from '../hooks/useChallengesViewModel';
@@ -40,7 +41,10 @@ export function ChallengesScreen() {
 
   return (
     <Screen safeArea>
-      <Header title='Challenges' rightElement={null} />
+      <View style={styles.header}>
+        <Text style={styles.title}>Challenges</Text>
+        <Text style={styles.subtitle}>Find your next battle</Text>
+      </View>
 
       <FilterChips activeFilter={activeFilter} onSelect={setActiveFilter} />
 
@@ -91,7 +95,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   header: {
-    paddingBottom: 4,
+    paddingHorizontal: 19,
+    paddingTop: 6,
+    paddingBottom: 18,
+  },
+  title: {
+    fontFamily: 'DaysOne_400Regular',
+    fontSize: 25,
+    color: palette.ink,
+  },
+  subtitle: {
+    fontFamily: 'InstrumentSans_400Regular',
+    fontSize: 12,
+    color: palette.ink,
   },
   emptyContainer: {
     flex: 1,
@@ -100,6 +116,5 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingBottom: 24,
-    paddingTop: 4,
   },
 });

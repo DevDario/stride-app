@@ -1,15 +1,18 @@
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { Text } from '../../../components/Text';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { palette } from '../../../theme/palette';
 import type { ChallengeFilter } from '../types/challenges.types';
 
-const FILTER_OPTIONS: { key: ChallengeFilter; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'nearby', label: 'Nearby' },
-  { key: 'endingSoon', label: 'Ending Soon' },
-  { key: 'mostPopular', label: 'Most Popular' },
-];
+// Figma "challenges types scroll": All is 76 wide, every other chip 99.
+const FILTER_OPTIONS: { key: ChallengeFilter; label: string; width: number }[] =
+  [
+    { key: 'all', label: 'All', width: 76 },
+    { key: 'nearby', label: 'Nearby', width: 99 },
+    { key: 'endingSoon', label: 'Ending Soon', width: 99 },
+    { key: 'mostPopular', label: 'Most Popular', width: 99 },
+    { key: 'myCreated', label: 'My Created', width: 99 },
+  ];
 
 interface FilterChipsProps {
   activeFilter: ChallengeFilter;
@@ -17,12 +20,11 @@ interface FilterChipsProps {
 }
 
 export function FilterChips({ activeFilter, onSelect }: FilterChipsProps) {
-  const { colors, radii } = useTheme();
-
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      style={styles.scroll}
       contentContainerStyle={styles.container}
     >
       {FILTER_OPTIONS.map((option) => {
@@ -31,19 +33,23 @@ export function FilterChips({ activeFilter, onSelect }: FilterChipsProps) {
           <Pressable
             key={option.key}
             onPress={() => onSelect(option.key)}
+            accessibilityRole='button'
+            accessibilityState={{ selected: isActive }}
             style={[
               styles.chip,
               {
-                borderRadius: radii.full,
-                backgroundColor: isActive ? colors.primary : colors.surface,
+                width: option.width,
+                backgroundColor: isActive
+                  ? palette.brand
+                  : palette.chipBackground,
               },
             ]}
           >
             <Text
-              variant='label'
-              style={{
-                color: isActive ? '#FFFFFF' : colors.textSecondary,
-              }}
+              style={[
+                styles.label,
+                { color: isActive ? palette.white : palette.chipText },
+              ]}
             >
               {option.label}
             </Text>
@@ -55,15 +61,24 @@ export function FilterChips({ activeFilter, onSelect }: FilterChipsProps) {
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flexGrow: 0,
+    marginBottom: 18,
+  },
   container: {
     flexDirection: 'row',
-    gap: 8,
-    paddingHorizontal: 16,
-    height: 40,
-    marginBottom: 12,
+    gap: 5,
+    paddingHorizontal: 19,
   },
   chip: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    height: 32,
+    borderRadius: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: {
+    fontFamily: 'InstrumentSans_500Medium',
+    fontSize: 11,
+    lineHeight: 17,
   },
 });
