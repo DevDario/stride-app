@@ -11,6 +11,7 @@ export interface Coordinate {
 export interface ChallengeMarker {
   id: string;
   name: string;
+  /** `[lng, lat]`. */
   coordinate: [number, number];
 }
 
