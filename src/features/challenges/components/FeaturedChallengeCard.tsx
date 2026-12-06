@@ -7,20 +7,24 @@ import { Badge } from '../../../components/Badge';
 import { Button } from '../../../components/Button';
 import { Text } from '../../../components/Text';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { getMembershipAction } from '../hooks/useChallengeMembership';
 import type { Challenge } from '../types/challenges.types';
 
 interface FeaturedChallengeCardProps {
   challenge: Challenge;
   onPress: (challenge: Challenge) => void;
   onAccept: (challenge: Challenge) => void;
+  isMembershipPending?: boolean;
 }
 
 export const FeaturedChallengeCard = React.memo(function FeaturedChallengeCard({
   challenge,
   onPress,
   onAccept,
+  isMembershipPending = false,
 }: FeaturedChallengeCardProps) {
   const { colors, spacing, radii } = useTheme();
+  const action = getMembershipAction(challenge);
 
   return (
     <Pressable
@@ -67,7 +71,7 @@ export const FeaturedChallengeCard = React.memo(function FeaturedChallengeCard({
 
         <View style={styles.stat}>
           <Text variant='label' style={{ color: colors.text }}>
-            {challenge.timeGoal}
+            {challenge.timeGoal ?? '—'}
           </Text>
           <Text variant='body-sm' style={{ color: colors.textSecondary }}>
             Time Goal
@@ -88,8 +92,10 @@ export const FeaturedChallengeCard = React.memo(function FeaturedChallengeCard({
       </View>
 
       <Button
-        title='Accept Challenge'
-        variant='primary'
+        title={action.title}
+        variant={action.variant}
+        disabled={action.disabled}
+        loading={isMembershipPending}
         onPress={() => onAccept(challenge)}
         className='mt-3'
       />

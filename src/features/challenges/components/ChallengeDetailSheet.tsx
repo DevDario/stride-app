@@ -16,6 +16,7 @@ import { Badge } from '../../../components/Badge';
 import { Button } from '../../../components/Button';
 import { Text } from '../../../components/Text';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { getMembershipAction } from '../hooks/useChallengeMembership';
 import type {
   Challenge,
   ChallengeParticipant,
@@ -26,18 +27,42 @@ interface ChallengeDetailSheetProps {
   onClose: () => void;
   onAccept: (challenge: Challenge) => void;
   onViewRoute: (challenge: Challenge) => void;
+  isMembershipPending?: boolean;
 }
 
 export interface ChallengeDetailSheetRef {
   open: () => void;
 }
 
-function getDaysLeft(endsAt?: string): string {
-  if (!endsAt) return '';
-  const remaining = new Date(endsAt).getTime() - Date.now();
-  if (remaining <= 0) return '0 days';
-  const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
-  return `${days} day${days !== 1 ? 's' : ''} left`;
+const DAY_MS = 1000 * 60 * 60 * 24;
+
+function formatDays(days: number): string {
+  return `${days} day${days !== 1 ? 's' : ''}`;
+}
+
+function getStatusBadge(challenge: Challenge): {
+  label: string;
+  color: 'primary' | 'secondary';
+} {
+  if (challenge.status === 'upcoming') {
+    const days = Math.max(
+      0,
+      Math.ceil((new Date(challenge.startsAt).getTime() - Date.now()) / DAY_MS)
+    );
+    return {
+      label: `UPCOMING · starts in ${formatDays(days)}`,
+      color: 'secondary',
+    };
+  }
+  if (challenge.status === 'completed') {
+    return { label: 'COMPLETED', color: 'secondary' };
+  }
+  if (!challenge.endsAt) return { label: 'ACTIVE', color: 'primary' };
+  const days = Math.max(
+    0,
+    Math.floor((new Date(challenge.endsAt).getTime() - Date.now()) / DAY_MS)
+  );
+  return { label: `ACTIVE · ${formatDays(days)} left`, color: 'primary' };
 }
 
 interface LeaderboardRowProps {
@@ -125,7 +150,7 @@ export const ChallengeDetailSheet = forwardRef<
   ChallengeDetailSheetRef,
   ChallengeDetailSheetProps
 >(function ChallengeDetailSheet(
-  { challenge, onClose, onAccept, onViewRoute },
+  { challenge, onClose, onAccept, onViewRoute, isMembershipPending = false },
   ref
 ) {
   const sheetRef = useRef<BottomSheet>(null);
@@ -168,6 +193,9 @@ export const ChallengeDetailSheet = forwardRef<
 
   if (!challenge) return null;
 
+  const statusBadge = getStatusBadge(challenge);
+  const action = getMembershipAction(challenge);
+
   return (
     <BottomSheet
       ref={sheetRef}
@@ -206,10 +234,7 @@ export const ChallengeDetailSheet = forwardRef<
         </View>
 
         <View style={[styles.statusRow, { marginBottom: spacing.md }]}>
-          <Badge
-            label={`ACTIVE · ${getDaysLeft(challenge.endsAt)}`}
-            color='primary'
-          />
+          <Badge label={statusBadge.label} color={statusBadge.color} />
         </View>
 
         <View
@@ -231,7 +256,7 @@ export const ChallengeDetailSheet = forwardRef<
                 variant='label'
                 style={{ color: colors.textSecondary, marginTop: 2 }}
               >
-                Time Goal: {challenge.timeGoal}
+                Time Goal: {challenge.timeGoal ?? '—'}
               </Text>
             </View>
             <View
@@ -259,6 +284,12 @@ export const ChallengeDetailSheet = forwardRef<
         >
           Top Runners
         </Text>
+
+        {visibleParticipants.length === 0 && (
+          <Text variant='body-sm' style={{ color: colors.textSecondary }}>
+            No runs yet. Be the first to set a time.
+          </Text>
+        )}
 
         {visibleParticipants.map((participant, index) => (
           <LeaderboardRow
@@ -288,8 +319,10 @@ export const ChallengeDetailSheet = forwardRef<
 
         <View style={[styles.actions, { marginTop: spacing.md }]}>
           <Button
-            title='Accept Challenge'
-            variant='primary'
+            title={action.title}
+            variant={action.variant}
+            disabled={action.disabled}
+            loading={isMembershipPending}
             onPress={handleAccept}
             className='w-full mb-2'
           />

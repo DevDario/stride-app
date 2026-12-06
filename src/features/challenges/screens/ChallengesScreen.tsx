@@ -1,6 +1,7 @@
 import { Header } from '@components/Header';
 import { FlatList, StyleSheet, View } from 'react-native';
 
+import { Button } from '../../../components/Button';
 import { EmptyState } from '../../../components/EmptyState';
 import { Screen } from '../../../components/Screen';
 import { Spinner } from '../../../components/Spinner';
@@ -14,10 +15,13 @@ export function ChallengesScreen() {
     activeFilter,
     setActiveFilter,
     selectedChallenge,
+    isSelectedMembershipPending,
+    isError,
     sheetRef,
     handleAccept,
     handleViewRoute,
     handleSheetClose,
+    handleRetry,
     renderItem,
     keyExtractor,
     isEmpty,
@@ -40,7 +44,15 @@ export function ChallengesScreen() {
 
       <FilterChips activeFilter={activeFilter} onSelect={setActiveFilter} />
 
-      {isEmpty ? (
+      {isError && isEmpty ? (
+        <View style={styles.emptyContainer}>
+          <EmptyState
+            title="Couldn't load challenges"
+            message='Check your connection and try again'
+          />
+          <Button title='Try Again' variant='ghost' onPress={handleRetry} />
+        </View>
+      ) : isEmpty ? (
         <View style={styles.emptyContainer}>
           <EmptyState
             title='No challenges found'
@@ -66,6 +78,7 @@ export function ChallengesScreen() {
         onClose={handleSheetClose}
         onAccept={handleAccept}
         onViewRoute={handleViewRoute}
+        isMembershipPending={isSelectedMembershipPending}
       />
     </Screen>
   );

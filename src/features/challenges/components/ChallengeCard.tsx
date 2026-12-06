@@ -81,7 +81,7 @@ export const ChallengeCard = React.memo(function ChallengeCard({
               style={[styles.dot, { backgroundColor: colors.textSecondary }]}
             />
             <Text variant='body-sm' style={{ color: colors.textSecondary }}>
-              {challenge.timeGoal}
+              {challenge.timeGoal ?? '—'}
             </Text>
             <View
               style={[styles.dot, { backgroundColor: colors.textSecondary }]}
