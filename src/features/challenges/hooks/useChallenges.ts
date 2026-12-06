@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { getMockChallenges } from '../api/fetchChallenges';
+import { fetchChallenges } from '../api/fetchChallenges';
 import type { Challenge, ChallengeFilter } from '../types/challenges.types';
 
 function filterChallenges(
@@ -36,9 +36,8 @@ function filterChallenges(
 export function useChallenges(filter: ChallengeFilter) {
   const query = useQuery({
     queryKey: ['challenges'],
-    queryFn: () => getMockChallenges(),
+    queryFn: fetchChallenges,
     staleTime: 5 * 60 * 1000,
-    placeholderData: getMockChallenges(),
   });
 
   const data = query.data ?? [];
