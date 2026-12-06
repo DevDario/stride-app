@@ -12,10 +12,15 @@ interface RouteSparklineProps {
   color?: string;
 }
 
+/**
+ * Fits a `[lng, lat]` route into the box, keeping the stroke inside it.
+ * Each axis is scaled independently so the line fills the area, as in Figma.
+ */
 function normalizeCoords(
   coords: [number, number][],
   width: number,
-  height: number
+  height: number,
+  inset: number
 ): string {
   if (coords.length < 2) return '';
 
@@ -25,14 +30,15 @@ function normalizeCoords(
   const maxLng = Math.max(...lngs);
   const minLat = Math.min(...lats);
   const maxLat = Math.max(...lats);
-  const padding = 0.1;
   const lngRange = maxLng - minLng || 1;
   const latRange = maxLat - minLat || 1;
+  const drawWidth = width - inset * 2;
+  const drawHeight = height - inset * 2;
 
   return coords
     .map(([lng, lat]) => {
-      const x = ((lng - minLng + padding) / (lngRange + padding * 2)) * width;
-      const y = ((maxLat - lat + padding) / (latRange + padding * 2)) * height;
+      const x = inset + ((lng - minLng) / lngRange) * drawWidth;
+      const y = inset + ((maxLat - lat) / latRange) * drawHeight;
       return `${x},${y}`;
     })
     .join(' ');
@@ -47,8 +53,8 @@ export function RouteSparkline({
 }: RouteSparklineProps) {
   const { colors } = useTheme();
   const points = useMemo(
-    () => normalizeCoords(coordinates, width, height),
-    [coordinates, width, height]
+    () => normalizeCoords(coordinates, width, height, strokeWidth / 2),
+    [coordinates, width, height, strokeWidth]
   );
 
   if (coordinates.length < 2) {
@@ -71,8 +77,6 @@ export function RouteSparkline({
         fill='none'
         stroke={color ?? colors.primary}
         strokeWidth={strokeWidth}
-        strokeLinecap='round'
-        strokeLinejoin='round'
       />
     </Svg>
   );
