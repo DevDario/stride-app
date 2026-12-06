@@ -1,4 +1,9 @@
-export type ChallengeFilter = 'all' | 'nearby' | 'endingSoon' | 'mostPopular';
+export type ChallengeFilter =
+  | 'all'
+  | 'nearby'
+  | 'endingSoon'
+  | 'mostPopular'
+  | 'myCreated';
 
 export interface ChallengeParticipant {
   id: string;
@@ -11,6 +16,7 @@ export interface ChallengeParticipant {
 export interface Challenge {
   id: string;
   title: string;
+  creatorId: string;
   creatorHandle: string;
   description?: string;
   /** Kilometres. */

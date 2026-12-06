@@ -47,6 +47,7 @@ function toChallenge(row: ChallengeFeedRow): Challenge {
   return {
     id: row.id ?? '',
     title: row.title ?? '',
+    creatorId: row.creator_id ?? '',
     creatorHandle: `@${row.creator_handle ?? 'runner'}`,
     description: row.description ?? undefined,
     distance: (row.distance_m ?? 0) / 1000,

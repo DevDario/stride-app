@@ -14,7 +14,8 @@ export function challengesQueryKey(userId: string | undefined) {
 
 function filterChallenges(
   challenges: Challenge[],
-  filter: ChallengeFilter
+  filter: ChallengeFilter,
+  userId: string | undefined
 ): Challenge[] {
   switch (filter) {
     case 'all':
@@ -33,6 +34,8 @@ function filterChallenges(
           (a, b) =>
             new Date(a.endsAt!).getTime() - new Date(b.endsAt!).getTime()
         );
+    case 'myCreated':
+      return challenges.filter((c) => c.creatorId === userId);
     case 'mostPopular':
       return [...challenges].sort(
         (a, b) => b.participantCount - a.participantCount
@@ -71,12 +74,14 @@ export function useChallengeFeed() {
 }
 
 export function useChallenges(filter: ChallengeFilter) {
+  const { user } = useUser();
   const query = useChallengeFeed();
   const all = query.data;
   const featured = all.find((c) => c.isFeatured);
   const rest = filterChallenges(
     featured ? all.filter((c) => c.id !== featured.id) : all,
-    filter
+    filter,
+    user?.id
   );
   const filtered = featured ? [featured, ...rest] : rest;
 
