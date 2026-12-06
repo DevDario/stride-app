@@ -112,6 +112,13 @@ export type Database = {
             foreignKeyName: "challenge_participants_challenge_id_fkey"
             columns: ["challenge_id"]
             isOneToOne: false
+            referencedRelation: "challenge_feed"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_participants_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
             referencedRelation: "challenges"
             referencedColumns: ["id"]
           },
@@ -154,6 +161,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "challenge_placements_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_feed"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "challenge_placements_challenge_id_fkey"
             columns: ["challenge_id"]
@@ -353,6 +367,13 @@ export type Database = {
             foreignKeyName: "runs_challenge_id_fkey"
             columns: ["challenge_id"]
             isOneToOne: false
+            referencedRelation: "challenge_feed"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "runs_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
             referencedRelation: "challenges"
             referencedColumns: ["id"]
           },
@@ -392,6 +413,95 @@ export type Database = {
       }
     }
     Views: {
+      challenge_feed: {
+        Row: {
+          area_id: string | null
+          area_name: string | null
+          created_at: string | null
+          creator_handle: string | null
+          creator_id: string | null
+          description: string | null
+          distance_m: number | null
+          ends_at: string | null
+          id: string | null
+          is_featured: boolean | null
+          is_joined: boolean | null
+          is_public: boolean | null
+          participant_count: number | null
+          route_geojson: Json | null
+          starts_at: string | null
+          status: Database["public"]["Enums"]["challenge_status"] | null
+          time_goal_sec: number | null
+          title: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "challenges_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenges_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profile_stats"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "challenges_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenge_leaderboard: {
+        Row: {
+          avatar_url: string | null
+          challenge_id: string | null
+          distance_m: number | null
+          handle: string | null
+          placement: number | null
+          run_id: string | null
+          time_sec: number | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "challenge_placements_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_feed"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_placements_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_placements_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges_with_status"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_placements_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       challenges_with_status: {
         Row: {
           area_id: string | null
