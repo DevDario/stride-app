@@ -47,3 +47,20 @@ appId: com.dariosilva.strideapp
       visible: 'No challenges found'
     commands:
       - assertVisible: 'Try a different filter or check back later'
+
+# === JOIN / LEAVE (needs a signed-in session and an active challenge) ===
+# Runs against real Supabase data; leaves the account as it found it.
+- tapOn: 'All'
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: 'Accept Challenge'
+    commands:
+      - tapOn: 'Accept Challenge'
+      - extendedWaitUntil:
+          visible: 'Leave Challenge'
+          timeout: 10000
+      - tapOn: 'Leave Challenge'
+      - extendedWaitUntil:
+          visible: 'Accept Challenge'
+          timeout: 10000
