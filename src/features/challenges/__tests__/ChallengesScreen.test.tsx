@@ -122,7 +122,7 @@ describe('ChallengesScreen (integration)', () => {
 
     expect(await screen.findByText('Marginal Sunrise Sprint')).toBeTruthy();
     expect(screen.getByText('Samba Loop')).toBeTruthy();
-    expect(screen.getByText('00:55:00')).toBeTruthy();
+    expect(screen.getByText(/10 km - 00:55:00/)).toBeTruthy();
   });
 
   it('joins a challenge and then offers to leave it', async () => {
@@ -163,6 +163,25 @@ describe('ChallengesScreen (integration)', () => {
     fireEvent.press(await screen.findByText('Try Again'));
 
     expect(await screen.findByText('Marginal Sunrise Sprint')).toBeTruthy();
+  });
+
+  it('filters to challenges created by the signed-in user', async () => {
+    api.listChallengeFeed.mockResolvedValue([
+      feedRow({ is_featured: false }),
+      feedRow({
+        id: 'c2',
+        title: 'My Own Loop',
+        is_featured: false,
+        creator_id: USER_ID,
+      }),
+    ]);
+
+    renderScreen();
+
+    fireEvent.press(await screen.findByText('My Created'));
+
+    expect(await screen.findByText('My Own Loop')).toBeTruthy();
+    expect(screen.queryByText('Marginal Sunrise Sprint')).toBeNull();
   });
 
   it('shows the empty state when there are no challenges', async () => {

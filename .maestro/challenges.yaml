@@ -31,6 +31,7 @@ appId: com.dariosilva.strideapp
 - assertVisible: 'Nearby'
 - assertVisible: 'Ending Soon'
 - assertVisible: 'Most Popular'
+- assertVisible: 'My Created'
 
 - tapOn: 'All'
 - waitForAnimationToEnd
@@ -39,6 +40,8 @@ appId: com.dariosilva.strideapp
 - tapOn: 'Ending Soon'
 - waitForAnimationToEnd
 - tapOn: 'Most Popular'
+- waitForAnimationToEnd
+- tapOn: 'My Created'
 - waitForAnimationToEnd
 
 # Empty state check
