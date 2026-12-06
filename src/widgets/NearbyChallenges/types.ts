@@ -6,9 +6,3 @@ export interface NearbyChallenge {
   timeToBeat: string;
   distance: string;
 }
-
-export interface NearbyChallengesParams {
-  lat: number;
-  lng: number;
-  radiusKm: number;
-}

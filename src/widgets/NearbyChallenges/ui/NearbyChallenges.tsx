@@ -1,5 +1,6 @@
 import { Button } from '@components/Button';
 import { ChallengeCard } from '@components/ChallengeCard';
+import { Spinner } from '@components/Spinner';
 import { Text } from '@components/Text';
 import { useRouter } from 'expo-router';
 import { SearchAlert } from 'lucide-react-native';
@@ -7,12 +8,6 @@ import { FlatList, View } from 'react-native';
 import { useTheme } from 'src/theme/ThemeProvider';
 
 import { useNearbyChallenges } from '../hooks/useNearbyChallenges';
-
-const DEFAULT_PARAMS = {
-  lat: -8.838333,
-  lng: 13.234444,
-  radiusKm: 10,
-} as const;
 
 const CARD_HEIGHT = 250;
 
@@ -45,7 +40,18 @@ function ChallengesEmptyState() {
 }
 
 export default function NearbyChallenges() {
-  const { data: challenges } = useNearbyChallenges(DEFAULT_PARAMS);
+  const { data: challenges, isPending } = useNearbyChallenges();
+
+  if (isPending) {
+    return (
+      <View
+        style={{ height: CARD_HEIGHT }}
+        className='items-center justify-center'
+      >
+        <Spinner />
+      </View>
+    );
+  }
 
   if (!challenges?.length) {
     return (
