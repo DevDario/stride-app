@@ -1,5 +1,8 @@
 import { Button } from '@components/Button';
-import { ChallengeCard } from '@components/ChallengeCard';
+import {
+  CHALLENGE_CARD_HEIGHT,
+  ChallengeCard,
+} from '@components/ChallengeCard';
 import { Spinner } from '@components/Spinner';
 import { Text } from '@components/Text';
 import { useRouter } from 'expo-router';
@@ -9,15 +12,13 @@ import { useTheme } from 'src/theme/ThemeProvider';
 
 import { useNearbyChallenges } from '../hooks/useNearbyChallenges';
 
-const CARD_HEIGHT = 250;
-
 function ChallengesEmptyState() {
   const router = useRouter();
   const { colors } = useTheme();
   return (
     <View
       className='items-center justify-center'
-      style={{ height: 0.7 * CARD_HEIGHT }}
+      style={{ minHeight: CHALLENGE_CARD_HEIGHT }}
     >
       <SearchAlert size={48} color={colors.textSecondary} strokeWidth={1.5} />
       <Text variant='title-sm' style={{ color: colors.textSecondary }}>
@@ -40,12 +41,13 @@ function ChallengesEmptyState() {
 }
 
 export default function NearbyChallenges() {
+  const router = useRouter();
   const { data: challenges, isPending } = useNearbyChallenges();
 
   if (isPending) {
     return (
       <View
-        style={{ height: CARD_HEIGHT }}
+        style={{ height: CHALLENGE_CARD_HEIGHT }}
         className='items-center justify-center'
       >
         <Spinner />
@@ -55,21 +57,26 @@ export default function NearbyChallenges() {
 
   if (!challenges?.length) {
     return (
-      <View style={{ height: CARD_HEIGHT }} className='justify-center'>
+      <View className='justify-center'>
         <ChallengesEmptyState />
       </View>
     );
   }
 
   return (
-    <View style={{ height: CARD_HEIGHT }}>
+    <View style={{ height: CHALLENGE_CARD_HEIGHT }}>
       <FlatList
         data={challenges}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ChallengeCard challenge={item} />}
+        renderItem={({ item }) => (
+          <ChallengeCard
+            challenge={item}
+            onPress={() => router.push('/(tabs)/challenges')}
+          />
+        )}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 12, paddingLeft: 0 }}
+        contentContainerStyle={{ gap: 9, paddingLeft: 0 }}
       />
     </View>
   );
