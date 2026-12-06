@@ -1,5 +1,5 @@
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { Crown, Medal, Users, ChevronDown } from 'lucide-react-native';
+import { ChevronDown, Crown, Medal } from 'lucide-react-native';
 import {
   forwardRef,
   useCallback,
@@ -11,16 +11,18 @@ import {
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { RouteSparkline } from './RouteSparkline';
-import { Avatar } from '../../../components/Avatar';
-import { Badge } from '../../../components/Badge';
 import { Button } from '../../../components/Button';
 import { Text } from '../../../components/Text';
-import { useTheme } from '../../../theme/ThemeProvider';
+import { palette } from '../../../theme/palette';
 import { getMembershipAction } from '../hooks/useChallengeMembership';
 import type {
   Challenge,
   ChallengeParticipant,
 } from '../types/challenges.types';
+
+// Figma "map-bottom-sheet" (163:1565): the challenge detail sheet.
+const VISIBLE_RUNNERS = 3;
+const DAY_MS = 1000 * 60 * 60 * 24;
 
 interface ChallengeDetailSheetProps {
   challenge: Challenge | null;
@@ -34,88 +36,65 @@ export interface ChallengeDetailSheetRef {
   open: () => void;
 }
 
-const DAY_MS = 1000 * 60 * 60 * 24;
-
 function formatDays(days: number): string {
   return `${days} day${days !== 1 ? 's' : ''}`;
 }
 
-function getStatusBadge(challenge: Challenge): {
-  label: string;
-  color: 'primary' | 'secondary';
-} {
+/** Status pill text: [label, detail after the bullet]. */
+function getStatus(challenge: Challenge): [string, string | null] {
+  if (challenge.status === 'completed') return ['COMPLETED', null];
   if (challenge.status === 'upcoming') {
     const days = Math.max(
       0,
       Math.ceil((new Date(challenge.startsAt).getTime() - Date.now()) / DAY_MS)
     );
-    return {
-      label: `UPCOMING · starts in ${formatDays(days)}`,
-      color: 'secondary',
-    };
+    return ['UPCOMING', `starts in ${formatDays(days)}`];
   }
-  if (challenge.status === 'completed') {
-    return { label: 'COMPLETED', color: 'secondary' };
-  }
-  if (!challenge.endsAt) return { label: 'ACTIVE', color: 'primary' };
+  if (!challenge.endsAt) return ['ACTIVE', null];
   const days = Math.max(
     0,
     Math.floor((new Date(challenge.endsAt).getTime() - Date.now()) / DAY_MS)
   );
-  return { label: `ACTIVE · ${formatDays(days)} left`, color: 'primary' };
+  return ['ACTIVE', `${formatDays(days)} left`];
 }
 
-interface LeaderboardRowProps {
+/** "hh:mm:ss" → "in under N min". */
+function getGoalCaption(timeGoal: string | null): string | null {
+  if (!timeGoal) return null;
+  const [hours, minutes, seconds] = timeGoal.split(':').map(Number);
+  const totalMinutes = Math.ceil(hours * 60 + minutes + seconds / 60);
+  return `in under ${totalMinutes} min`;
+}
+
+interface RunnerRowProps {
   participant: ChallengeParticipant;
   rank: number;
-  isLast?: boolean;
 }
 
-function LeaderboardRow({ participant, rank, isLast }: LeaderboardRowProps) {
-  const { colors } = useTheme();
-
-  const rankIcon =
-    rank === 1 ? (
-      <Crown size={18} color='#F59E0B' />
-    ) : rank === 2 ? (
-      <Medal size={18} color='#9CA3AF' />
-    ) : rank === 3 ? (
-      <Medal size={18} color='#D97706' />
-    ) : (
-      <Text variant='label' style={{ color: colors.textSecondary, width: 20 }}>
-        {rank}
-      </Text>
-    );
+function RunnerRow({ participant, rank }: RunnerRowProps) {
+  const RankIcon = rank === 1 ? Crown : Medal;
+  const isLeader = Boolean(participant.isLeader);
 
   return (
-    <View
-      style={[
-        rowStyles.container,
-        { borderBottomColor: colors.border },
-        isLast && rowStyles.last,
-      ]}
-    >
-      <View style={rowStyles.rankCol}>{rankIcon}</View>
-
-      <Avatar
-        uri={participant.avatarUrl}
-        initials={participant.handle[1]}
-        size={32}
-      />
-
-      <View style={rowStyles.info}>
-        <Text
-          variant='body'
-          className='font-sans-semi'
-          style={{ color: colors.text }}
-        >
-          {participant.handle}
-        </Text>
-        {participant.isLeader && <Badge label='LEADER' color='primary' />}
+    <View style={rowStyles.container}>
+      <View style={rowStyles.tile}>
+        <RankIcon
+          size={18}
+          color={palette.white}
+          strokeWidth={1.2}
+          absoluteStrokeWidth
+        />
       </View>
-
+      <Text style={rowStyles.handle} numberOfLines={1}>
+        {participant.handle}
+      </Text>
       {participant.time && (
-        <Text variant='label' style={{ color: colors.text }}>
+        <Text
+          style={[
+            rowStyles.time,
+            { color: isLeader ? palette.brand : palette.ink },
+          ]}
+        >
           {participant.time}
         </Text>
       )}
@@ -125,24 +104,35 @@ function LeaderboardRow({ participant, rank, isLast }: LeaderboardRowProps) {
 
 const rowStyles = StyleSheet.create({
   container: {
+    height: 52,
+    borderRadius: 10,
+    backgroundColor: palette.cardTop,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    gap: 10,
+    paddingLeft: 8,
+    paddingRight: 14,
+    marginBottom: 4,
   },
-  last: {
-    borderBottomWidth: 0,
-  },
-  rankCol: {
-    width: 24,
+  tile: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    backgroundColor: palette.brand,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  info: {
+  handle: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+    marginLeft: 5,
+    fontFamily: 'InstrumentSans_600SemiBold',
+    fontSize: 10,
+    lineHeight: 17,
+    color: palette.ink,
+  },
+  time: {
+    fontFamily: 'InstrumentSans_600SemiBold',
+    fontSize: 12,
+    lineHeight: 17,
   },
 });
 
@@ -154,9 +144,7 @@ export const ChallengeDetailSheet = forwardRef<
   ref
 ) {
   const sheetRef = useRef<BottomSheet>(null);
-  const { colors, spacing, radii } = useTheme();
-  const [participantsExpanded, setParticipantsExpanded] = useState(false);
-
+  const [runnersExpanded, setRunnersExpanded] = useState(false);
   const snapPoints = useMemo(() => ['60%', '85%'], []);
 
   useImperativeHandle(ref, () => ({
@@ -171,29 +159,21 @@ export const ChallengeDetailSheet = forwardRef<
     if (challenge) onViewRoute(challenge);
   }, [challenge, onViewRoute]);
 
-  const visibleParticipants = useMemo(() => {
-    if (!challenge?.topParticipants) return [];
-    return participantsExpanded
-      ? challenge.topParticipants
-      : challenge.topParticipants.slice(0, 3);
-  }, [challenge?.topParticipants, participantsExpanded]);
-
-  const hasMoreParticipants =
-    challenge &&
-    challenge.topParticipants &&
-    challenge.totalParticipants &&
-    challenge.topParticipants.length < challenge.totalParticipants;
-
-  const extraCount = challenge
-    ? (challenge.totalParticipants ?? 0) -
-      (participantsExpanded
-        ? (challenge.topParticipants?.length ?? 0)
-        : Math.min(challenge.topParticipants?.length ?? 0, 3))
-    : 0;
+  const handleClose = useCallback(() => {
+    setRunnersExpanded(false);
+    onClose();
+  }, [onClose]);
 
   if (!challenge) return null;
 
-  const statusBadge = getStatusBadge(challenge);
+  const runners = challenge.topParticipants ?? [];
+  const visibleRunners = runnersExpanded
+    ? runners
+    : runners.slice(0, VISIBLE_RUNNERS);
+  const hiddenCount =
+    (challenge.totalParticipants ?? 0) - visibleRunners.length;
+  const [statusLabel, statusDetail] = getStatus(challenge);
+  const goalCaption = getGoalCaption(challenge.timeGoal);
   const action = getMembershipAction(challenge);
 
   return (
@@ -201,178 +181,251 @@ export const ChallengeDetailSheet = forwardRef<
       ref={sheetRef}
       snapPoints={snapPoints}
       enablePanDownToClose
-      onClose={onClose}
-      backgroundStyle={{
-        backgroundColor: colors.background,
-        borderTopLeftRadius: radii.lg,
-        borderTopRightRadius: radii.lg,
-      }}
-      handleIndicatorStyle={{
-        backgroundColor: colors.border,
-        width: 36,
-      }}
+      onClose={handleClose}
+      backgroundStyle={styles.sheet}
+      handleStyle={styles.handleArea}
+      handleIndicatorStyle={styles.handle}
     >
       <BottomSheetScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingHorizontal: spacing.md },
-        ]}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Text
-          variant='title-lg'
-          style={{ color: colors.text, marginBottom: 4 }}
-        >
-          {challenge.title}
-        </Text>
-
-        <View style={[styles.creatorRow, { marginBottom: spacing.sm }]}>
-          <Avatar initials={challenge.creatorHandle[1]} size={28} />
-          <Text variant='body-sm' style={{ color: colors.textSecondary }}>
-            {challenge.creatorHandle} created this
+        <View>
+          <Text style={styles.title} numberOfLines={2}>
+            {challenge.title}
           </Text>
-        </View>
-
-        <View style={[styles.statusRow, { marginBottom: spacing.md }]}>
-          <Badge label={statusBadge.label} color={statusBadge.color} />
-        </View>
-
-        <View
-          style={[
-            styles.statsCard,
-            {
-              backgroundColor: colors.surface,
-              borderRadius: radii.lg,
-              marginBottom: spacing.md,
-            },
-          ]}
-        >
-          <View style={styles.statsCardRow}>
-            <View>
-              <Text variant='title-md' style={{ color: colors.text }}>
-                {challenge.distance} km
-              </Text>
-              <Text
-                variant='label'
-                style={{ color: colors.textSecondary, marginTop: 2 }}
-              >
-                Time Goal: {challenge.timeGoal ?? '—'}
+          <View style={styles.creatorRow}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarInitial}>
+                {challenge.creatorHandle.charAt(1).toUpperCase()}
               </Text>
             </View>
-            <View
-              style={[
-                styles.routePreview,
-                {
-                  borderRadius: radii.lg,
-                  backgroundColor: colors.background,
-                },
-              ]}
-            >
-              <RouteSparkline
-                coordinates={challenge.routeCoordinates}
-                width={80}
-                height={64}
-                strokeWidth={3}
-              />
-            </View>
+            <Text style={styles.creatorText}>
+              {challenge.creatorHandle} created this
+            </Text>
+          </View>
+          <View style={styles.statusPill}>
+            <Text style={styles.statusLabel}>{statusLabel}</Text>
+            {statusDetail && (
+              <Text style={styles.statusDetail}>
+                {'  •  '}
+                {statusDetail}
+              </Text>
+            )}
           </View>
         </View>
 
-        <Text
-          variant='title-sm'
-          style={{ color: colors.text, marginBottom: spacing.sm }}
-        >
-          Top Runners
-        </Text>
-
-        {visibleParticipants.length === 0 && (
-          <Text variant='body-sm' style={{ color: colors.textSecondary }}>
-            No runs yet. Be the first to set a time.
-          </Text>
-        )}
-
-        {visibleParticipants.map((participant, index) => (
-          <LeaderboardRow
-            key={participant.id}
-            participant={participant}
-            rank={index + 1}
-            isLast={index === visibleParticipants.length - 1 && extraCount <= 0}
+        <View style={styles.statsCard}>
+          <View>
+            <Text style={styles.distance}>
+              {challenge.distance.toFixed(1)} Km
+            </Text>
+            {goalCaption && <Text style={styles.caption}>{goalCaption}</Text>}
+          </View>
+          <RouteSparkline
+            coordinates={challenge.routeCoordinates}
+            width={101.5}
+            height={63}
+            strokeWidth={2}
+            color={palette.brand}
           />
-        ))}
+        </View>
 
-        {!participantsExpanded && hasMoreParticipants && extraCount > 0 && (
-          <Pressable
-            onPress={() => setParticipantsExpanded(true)}
-            style={[styles.expandRow, { borderBottomColor: colors.border }]}
-          >
-            <View
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
-            >
-              <Users size={16} color={colors.textSecondary} />
-              <Text variant='body' style={{ color: colors.textSecondary }}>
-                +{extraCount} more participant{extraCount !== 1 ? 's' : ''}
-              </Text>
+        <View>
+          <Text style={styles.sectionTitle}>Top Runners</Text>
+          {runners.length === 0 ? (
+            <Text style={styles.caption}>
+              No runs yet. Be the first to set a time.
+            </Text>
+          ) : (
+            <View style={styles.runners}>
+              {runners[0]?.isLeader && (
+                <View style={styles.leaderPill}>
+                  <Text style={styles.leaderLabel}>leader</Text>
+                </View>
+              )}
+              {visibleRunners.map((participant, index) => (
+                <RunnerRow
+                  key={participant.id}
+                  participant={participant}
+                  rank={index + 1}
+                />
+              ))}
             </View>
-            <ChevronDown size={18} color={colors.textSecondary} />
-          </Pressable>
-        )}
+          )}
+          {!runnersExpanded && hiddenCount > 0 && runners.length > 0 && (
+            <Pressable
+              onPress={() => setRunnersExpanded(true)}
+              style={styles.moreRow}
+            >
+              <Text style={styles.caption}>
+                +{hiddenCount} more participant{hiddenCount !== 1 ? 's' : ''}
+              </Text>
+              <ChevronDown
+                size={12}
+                color={palette.chipText}
+                strokeWidth={0.5}
+                absoluteStrokeWidth
+              />
+            </Pressable>
+          )}
+        </View>
 
-        <View style={[styles.actions, { marginTop: spacing.md }]}>
+        <View style={styles.actions}>
           <Button
             title={action.title}
             variant={action.variant}
             disabled={action.disabled}
             loading={isMembershipPending}
             onPress={handleAccept}
-            className='w-full mb-2'
           />
           <Button
             title='View Full Route'
-            variant='ghost'
+            variant='outline'
             onPress={handleViewRoute}
-            className='w-full'
           />
         </View>
-
-        <View style={{ height: 20 }} />
       </BottomSheetScrollView>
     </BottomSheet>
   );
 });
 
 const styles = StyleSheet.create({
+  sheet: {
+    backgroundColor: palette.white,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.09,
+    shadowRadius: 17,
+    elevation: 12,
+  },
+  handleArea: {
+    paddingTop: 18,
+    paddingBottom: 0,
+  },
+  handle: {
+    width: 61,
+    height: 5,
+    borderRadius: 13,
+    backgroundColor: '#EEEEEE',
+  },
   content: {
-    paddingTop: 8,
+    paddingTop: 30,
+    paddingLeft: 31,
+    paddingRight: 46,
+    paddingBottom: 32,
+    gap: 19,
+  },
+  title: {
+    fontFamily: 'DaysOne_400Regular',
+    fontSize: 27,
+    lineHeight: 30,
+    color: '#000000',
   },
   creatorRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 5,
+    marginTop: 2,
   },
-  statusRow: {
+  avatar: {
+    width: 23,
+    height: 23,
+    borderRadius: 11.5,
+    backgroundColor: palette.brand,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarInitial: {
+    fontFamily: 'InstrumentSans_600SemiBold',
+    fontSize: 12,
+    color: palette.white,
+  },
+  creatorText: {
+    fontFamily: 'InstrumentSans_400Regular',
+    fontSize: 10,
+    color: palette.chipText,
+  },
+  statusPill: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
+    alignItems: 'center',
+    height: 24,
+    marginTop: 6,
+    paddingHorizontal: 13,
+    borderRadius: 22,
+    borderWidth: 0.7,
+    borderColor: palette.brand,
+    backgroundColor: 'rgba(67,145,127,0.19)',
+  },
+  statusLabel: {
+    fontFamily: 'InstrumentSans_600SemiBold',
+    fontSize: 7,
+    color: palette.brand,
+  },
+  statusDetail: {
+    fontFamily: 'InstrumentSans_400Regular',
+    fontSize: 7,
+    color: palette.brand,
   },
   statsCard: {
-    padding: 16,
-  },
-  statsCardRow: {
+    height: 105,
+    borderRadius: 13,
+    backgroundColor: palette.cardTop,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingLeft: 19,
+    paddingRight: 23,
   },
-  routePreview: {
-    width: 80,
-    height: 64,
+  distance: {
+    fontFamily: 'DaysOne_400Regular',
+    fontSize: 24,
+    lineHeight: 28,
+    color: '#000000',
+  },
+  caption: {
+    fontFamily: 'InstrumentSans_400Regular',
+    fontSize: 10,
+    lineHeight: 12,
+    color: palette.chipText,
+  },
+  sectionTitle: {
+    fontFamily: 'DaysOne_400Regular',
+    fontSize: 15,
+    lineHeight: 22,
+    color: '#000000',
+    marginBottom: 5,
+  },
+  runners: {
+    marginTop: 0,
+  },
+  leaderPill: {
+    position: 'absolute',
+    top: -8,
+    right: 12,
+    zIndex: 1,
+    width: 36,
+    height: 13,
+    borderRadius: 22,
+    backgroundColor: 'rgba(67,145,127,0.33)',
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
   },
-  expandRow: {
+  leaderLabel: {
+    fontFamily: 'InstrumentSans_500Medium',
+    fontSize: 6,
+    lineHeight: 8,
+    color: palette.brand,
+  },
+  moreRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
+    justifyContent: 'center',
+    gap: 4,
+    marginTop: 13,
   },
   actions: {
     gap: 8,
